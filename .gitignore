@@ -1,0 +1,17 @@
+*.md
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage.out
+*.exe
+backend/bin/
+*.docx
+*.pdf
+*.pptx
+taikhoan.txt
+test-results/
+playwright-report/
+screenshots/
+.neon
