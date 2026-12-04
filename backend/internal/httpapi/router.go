@@ -44,6 +44,7 @@ func NewRouter(opt Options) (*gin.Engine, []Route) {
 		}
 		r.Handle(rt.Method, rt.Path, append(chain, rt.handler)...)
 	}
+	DocsRoutes(routes)(r)
 	for _, extra := range opt.Extra {
 		extra(r)
 	}
