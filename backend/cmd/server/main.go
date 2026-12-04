@@ -1,0 +1,62 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"sachviet/internal/config"
+	"sachviet/internal/database"
+	"sachviet/internal/httpapi"
+	"sachviet/internal/repository"
+	"sachviet/internal/service"
+	"sachviet/migrations"
+)
+
+func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer pool.Close()
+	if applied, err := database.Migrate(ctx, pool, migrations.Files); err != nil {
+		log.Fatal(err)
+	} else if len(applied) > 0 {
+		log.Printf("Đã áp dụng migration: %v", applied)
+	}
+
+	store := repository.New(pool)
+	services := service.New(store, nil, cfg.JWTSecret, cfg.JWTTTL)
+
+	gin.SetMode(gin.ReleaseMode)
+	router, _ := httpapi.NewRouter(httpapi.Options{
+		Services:    services,
+		Ping:        store.Ping,
+		CORSOrigins: cfg.CORSOrigins,
+	})
+	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: router, ReadHeaderTimeout: 10 * time.Second}
+	go func() {
+		log.Printf("REST API chạy tại http://localhost%s", cfg.HTTPAddr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+	<-ctx.Done()
+	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(shutdown)
+	log.Print("Đã dừng máy chủ")
+}
