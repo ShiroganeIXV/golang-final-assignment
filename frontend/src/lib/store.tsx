@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, tokenStore } from './api'
 import { statusLabel } from './format'
+import { websocketURL } from './urls'
 import type { AuthResult, Cart, LiveEvent, User } from './types'
 
 interface AuthState {
@@ -163,8 +164,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     let closed = false
     const connect = () => {
       const token = tokenStore.get()
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      socket = new WebSocket(`${proto}://${location.host}/ws${user && token ? `?token=${encodeURIComponent(token)}` : ''}`)
+      socket = new WebSocket(websocketURL(user && token ? token : undefined))
       socket.onopen = () => {
         retry = 0
         setConnected(true)

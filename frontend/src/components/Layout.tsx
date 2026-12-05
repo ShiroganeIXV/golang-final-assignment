@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth, useCart, useLive } from '../lib/store'
+import { backendURL } from '../lib/urls'
 
 function SearchBox() {
   const [params] = useSearchParams()
@@ -126,8 +127,8 @@ export default function Layout() {
             <p className="muted">Nhà sách trực tuyến. Miễn phí giao hàng cho đơn từ 300.000đ.</p>
           </div>
           <div className="footer-links">
-            <a href="/swagger" target="_blank" rel="noreferrer">Tài liệu REST API</a>
-            <a href="/graphql" target="_blank" rel="noreferrer">GraphQL</a>
+            <a href={backendURL('/swagger')} target="_blank" rel="noreferrer">Tài liệu REST API</a>
+            <a href={backendURL('/graphql')} target="_blank" rel="noreferrer">GraphQL</a>
           </div>
         </div>
       </footer>

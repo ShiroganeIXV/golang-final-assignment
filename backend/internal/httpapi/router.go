@@ -23,10 +23,11 @@ func NewRouter(opt Options) (*gin.Engine, []Route) {
 	r.Use(gin.Logger(), gin.Recovery())
 	if len(opt.CORSOrigins) > 0 {
 		r.Use(cors.New(cors.Config{
-			AllowOrigins:     opt.CORSOrigins,
-			AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-			AllowHeaders:     []string{"Authorization", "Content-Type"},
-			AllowCredentials: true,
+			AllowOrigins: opt.CORSOrigins,
+			AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+			AllowHeaders: []string{"Authorization", "Content-Type"},
+			// Authentication uses an explicit Bearer header, not cross-site cookies.
+			AllowCredentials: false,
 			MaxAge:           12 * time.Hour,
 		}))
 	}

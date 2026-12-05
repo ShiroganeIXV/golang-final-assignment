@@ -1,3 +1,5 @@
+import { backendURL } from './urls'
+
 const TOKEN_KEY = 'sachviet.token'
 
 export class ApiError extends Error {
@@ -23,7 +25,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (init.body !== undefined) headers['Content-Type'] = 'application/json'
   let res: Response
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(backendURL(`/api${path}`), {
       method: init.method ?? 'GET',
       headers,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),

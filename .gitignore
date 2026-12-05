@@ -1,5 +1,6 @@
 *.md
 !README.md
+!docs/*.md
 .env
 .env.*
 !.env.example

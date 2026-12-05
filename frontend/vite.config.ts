@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: backend, configure: proxy => proxy.on('proxyReq', req => req.removeHeader('origin')) },
+      '/api': backend,
       '/graphql': backend,
       '/swagger': backend,
       '/ws': { target: backend.replace(/^http/, 'ws'), ws: true },

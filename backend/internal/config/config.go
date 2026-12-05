@@ -24,7 +24,7 @@ func Load() (Config, error) {
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		JWTSecret:   os.Getenv("JWT_SECRET"),
 		JWTTTL:      72 * time.Hour,
-		HTTPAddr:    valueOr("HTTP_ADDR", ":8080"),
+		HTTPAddr:    valueOr("HTTP_ADDR", ":"+valueOr("PORT", "8080")),
 		GRPCAddr:    valueOr("GRPC_ADDR", ":9090"),
 		CORSOrigins: splitList(valueOr("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")),
 	}
