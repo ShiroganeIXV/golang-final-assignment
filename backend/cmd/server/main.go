@@ -15,6 +15,7 @@ import (
 	"sachviet/internal/database"
 	"sachviet/internal/gql"
 	"sachviet/internal/httpapi"
+	"sachviet/internal/realtime"
 	"sachviet/internal/repository"
 	"sachviet/internal/service"
 	"sachviet/migrations"
@@ -40,7 +41,9 @@ func main() {
 	}
 
 	store := repository.New(pool)
-	services := service.New(store, nil, cfg.JWTSecret, cfg.JWTTTL)
+	hub := realtime.NewHub(cfg.CORSOrigins)
+	services := service.New(store, hub, cfg.JWTSecret, cfg.JWTTTL)
+	hub.SetAuth(services.Auth.Verify)
 
 	schema, err := gql.NewSchema(services)
 	if err != nil {
@@ -55,6 +58,7 @@ func main() {
 		Extra: []func(r *gin.Engine){
 			func(r *gin.Engine) {
 				r.Any("/graphql", gin.WrapH(gql.Handler(schema, services.Auth)))
+				r.GET("/ws", gin.WrapH(hub))
 			},
 		},
 	})
