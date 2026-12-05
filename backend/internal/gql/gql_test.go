@@ -192,3 +192,23 @@ func TestPlaygroundServedForBrowsers(t *testing.T) {
 		t.Fatalf("truy vấn GET phải chạy được: %s", w.Body.String())
 	}
 }
+
+func TestDepthLimitAllowsIntrospectionButRejectsAbuse(t *testing.T) {
+	e := newEnv(t)
+	typeRef := "name"
+	for i := 0; i < 9; i++ {
+		typeRef = "kind name ofType { " + typeRef + " }"
+	}
+	r := e.exec("", `{ __schema { types { name fields { name type { `+typeRef+` } } } } }`, nil)
+	if len(r.Errors) > 0 {
+		t.Fatalf("introspection của GraphiQL phải chạy được, lỗi: %v", r.Errors)
+	}
+	nested := "name"
+	for i := 0; i < 5; i++ {
+		nested = "books { items { authors { " + nested + " } } }"
+	}
+	r = e.exec("", `{ `+nested+` }`, nil)
+	if len(r.Errors) == 0 || !strings.Contains(r.Errors[0].Message, "depth") {
+		t.Fatalf("truy vấn lồng quá sâu phải bị từ chối vì độ sâu, nhận: %v", r.Errors)
+	}
+}

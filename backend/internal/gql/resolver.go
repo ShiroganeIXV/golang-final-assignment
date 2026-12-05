@@ -45,7 +45,7 @@ type Resolver struct {
 }
 
 func NewSchema(svc *service.Services) (*graphql.Schema, error) {
-	return graphql.ParseSchema(SchemaSource, &Resolver{svc: svc}, graphql.UseFieldResolvers(), graphql.MaxDepth(8))
+	return graphql.ParseSchema(SchemaSource, &Resolver{svc: svc}, graphql.UseFieldResolvers(), graphql.MaxDepth(15))
 }
 
 func parseID(id graphql.ID) (int64, error) {
