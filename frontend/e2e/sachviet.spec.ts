@@ -1,5 +1,8 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
+// API setup requests must also reach the backend when the built client is hosted separately.
+const apiOrigin = (process.env.E2E_API_ORIGIN ?? '').trim().replace(/\/+$/, '')
+
 const shot = (page: Page, name: string, fullPage = true) => page.screenshot({ path: `../screenshots/${name}.png`, fullPage })
 
 async function login(page: Page, email: string, password: string) {
@@ -77,8 +80,8 @@ test('đăng nhập sai hiển thị lỗi tiếng Việt', async ({ page }) => 
 
 test('khách đặt hàng và nhận cập nhật trạng thái theo thời gian thực', async ({ browser }) => {
   const customer = await newSession(browser, 'khachhang@sachviet.vn', 'Khach@123')
-  for (const it of await customer.request.get('/api/cart', { headers: { Authorization: `Bearer ${await customer.evaluate(() => localStorage.getItem('sachviet.token'))}` } }).then(r => r.json()).then(c => c.items)) {
-    await customer.request.delete(`/api/cart/items/${it.bookId}`, { headers: { Authorization: `Bearer ${await customer.evaluate(() => localStorage.getItem('sachviet.token'))}` } })
+  for (const it of await customer.request.get(`${apiOrigin}/api/cart`, { headers: { Authorization: `Bearer ${await customer.evaluate(() => localStorage.getItem('sachviet.token'))}` } }).then(r => r.json()).then(c => c.items)) {
+    await customer.request.delete(`${apiOrigin}/api/cart/items/${it.bookId}`, { headers: { Authorization: `Bearer ${await customer.evaluate(() => localStorage.getItem('sachviet.token'))}` } })
   }
   await customer.goto('/sach/5')
   await customer.getByRole('button', { name: 'Thêm vào giỏ' }).click()

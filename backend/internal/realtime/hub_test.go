@@ -160,3 +160,51 @@ func TestSubscribeReceivesEventsUntilCancelled(t *testing.T) {
 	}
 	hub.Publish(service.Event{Type: service.EventOrderCreated})
 }
+
+func TestWebSocketOrigins(t *testing.T) {
+	for _, tc := range []struct {
+		name, origin string
+		allowed      []string
+		want         bool
+	}{
+		{"frontend allowlist", "https://sachviet.vercel.app", []string{"https://sachviet.vercel.app"}, true},
+		{"HTTPS at TLS terminating proxy", "https://api.sachviet.example", nil, true},
+		{"HTTP local server", "http://api.sachviet.example", nil, true},
+		{"CLI without Origin", "", nil, true},
+		{"empty allowlist rejects other host", "https://untrusted.example", nil, false},
+		{"unapproved frontend", "https://preview.vercel.app", []string{"https://sachviet.vercel.app"}, false},
+		{"different port", "https://api.sachviet.example:8443", nil, false},
+		{"invalid origin", "not-an-origin", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			hub := NewHub(tc.allowed)
+			req := httptest.NewRequest(http.MethodGet, "http://api.sachviet.example/ws", nil)
+			req.Header.Set("Origin", tc.origin)
+			if got := hub.upgrader.CheckOrigin(req); got != tc.want {
+				t.Fatalf("CheckOrigin = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestWebSocketCrossOriginHandshake(t *testing.T) {
+	hub := NewHub([]string{"https://sachviet.vercel.app"})
+	srv := httptest.NewServer(hub)
+	defer srv.Close()
+	endpoint := "ws" + strings.TrimPrefix(srv.URL, "http") + "/ws"
+	conn, _, err := websocket.DefaultDialer.Dial(endpoint, http.Header{"Origin": {"https://sachviet.vercel.app"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if read(t, conn)["type"] != "welcome" {
+		t.Fatal("allowed frontend must receive the welcome event")
+	}
+	_, resp, err := websocket.DefaultDialer.Dial(endpoint, http.Header{"Origin": {"https://untrusted.example"}})
+	if resp != nil {
+		defer resp.Body.Close()
+	}
+	if err == nil || resp == nil || resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("unapproved frontend must receive 403, got response %v, error %v", resp, err)
+	}
+}

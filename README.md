@@ -39,7 +39,7 @@ Dữ liệu sách là dữ liệu thật lấy từ bộ goodbooks-10k: 10.000 �
 
 ## Cơ sở dữ liệu
 
-10 bảng, mỗi bảng có trên 50 bản ghi thật, các bảng chủ chốt trên 10.000 bản ghi:
+10 bảng nghiệp vụ; dữ liệu danh mục sách/tác giả lấy từ goodbooks-10k, còn giá, tồn kho, mô tả và dữ liệu giao dịch/người dùng/đánh giá là dữ liệu mô phỏng phục vụ demo. Các bảng nhiều dữ liệu có ít nhất 50 bản ghi; bảng tra cứu `categories` có 22 thể loại. Bảng `books` có đúng 10.000 bản ghi, các số dưới đây là cấu hình/kết quả seed tham khảo, cần kiểm tra lại trên CSDL thực tế:
 
 | Bảng | Mô tả | Số bản ghi |
 |---|---|---|
@@ -97,8 +97,8 @@ Makefile           các lệnh chạy nhanh
 
 ### Yêu cầu
 
-- Go 1.26 trở lên
-- Node.js 20 trở lên
+- Go 1.26.10 trở lên (theo `backend/go.mod`)
+- Node.js 24 LTS (khuyến nghị cho Vite 8)
 - Một cơ sở dữ liệu Neon Postgres (gói miễn phí là đủ), hoặc Postgres 15+ bất kỳ
 - (Tùy chọn) `make`, `protoc` nếu muốn sinh lại mã gRPC
 
@@ -121,7 +121,7 @@ Mở `backend/.env` và điền:
 |---|---|
 | `DATABASE_URL` | Chuỗi kết nối Neon, lấy ở mục **Connection string** trên trang Neon |
 | `JWT_SECRET` | Chuỗi ngẫu nhiên dài ít nhất 32 ký tự |
-| `HTTP_ADDR` | Cổng REST/GraphQL/WebSocket, mặc định `:8080` |
+| `HTTP_ADDR` | Tùy chọn ghi đè địa chỉ HTTP; nếu bỏ trống dùng `:PORT` trên cloud, mặc định `:8080` khi chạy local |
 | `GRPC_ADDR` | Cổng gRPC, mặc định `:9090` |
 | `CORS_ORIGINS` | Địa chỉ web được phép gọi API, ví dụ `http://localhost:5173,http://127.0.0.1:5173` |
 
@@ -221,7 +221,7 @@ Lệnh thứ hai vừa tra cứu sách vừa lắng nghe sự kiện đơn hàng
 
 ```bash
 cd backend
-go test ./...            # 44 unit test: service, REST, GraphQL, gRPC, WebSocket, repository
+go test ./...            # unit/API tests; repository tests cần TEST_DATABASE_URL
 go test -cover ./...     # kèm độ phủ
 go test -race ./...      # kiểm tra tranh chấp dữ liệu
 ```
@@ -233,6 +233,13 @@ cd frontend
 npx playwright install chromium
 npx playwright test
 ```
+
+## Triển khai và đối chiếu yêu cầu bài tập
+
+- [Hướng dẫn từng bước: Neon + Render + Vercel, cấu hình CORS và WebSocket](docs/DEPLOYMENT.md)
+- [Đối chiếu từng yêu cầu đề bài và các phần còn thiếu](docs/ASSIGNMENT-REVIEW.md)
+
+Khi frontend và backend dùng hai host riêng, đặt `VITE_API_ORIGIN=https://TEN-API.onrender.com` lúc build frontend, đồng thời thêm origin frontend chính xác vào `CORS_ORIGINS` trên backend. `BACKEND_URL` chỉ điều khiển proxy phát triển của Vite. File `frontend/vercel.json` xử lý tải lại đường dẫn React Router. Cổng gRPC `9090` không tự trở thành cổng public khi deploy HTTP lên Render.
 
 ## Xử lý sự cố
 

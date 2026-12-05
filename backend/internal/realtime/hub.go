@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"net/url"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -44,10 +46,18 @@ func NewHub(allowedOrigins []string) *Hub {
 		WriteBufferSize: 4096,
 		CheckOrigin: func(r *http.Request) bool {
 			origin := r.Header.Get("Origin")
-			if origin == "" || len(allowedOrigins) == 0 {
+			if origin == "" {
 				return true
 			}
-			return slices.Contains(allowedOrigins, origin) || origin == "http://"+r.Host
+			if slices.Contains(allowedOrigins, origin) {
+				return true
+			}
+			// TLS can terminate at Render's proxy while this server receives HTTP.
+			// Compare the Origin host, without trusting forwarded host headers.
+			u, err := url.Parse(origin)
+			return err == nil && (u.Scheme == "http" || u.Scheme == "https") &&
+				u.User == nil && u.Path == "" && u.RawQuery == "" && u.Fragment == "" &&
+				strings.EqualFold(u.Host, r.Host)
 		},
 	}
 	return h
