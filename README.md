@@ -13,6 +13,17 @@ Backend cung cấp đủ 4 kiểu giao tiếp:
 
 Dữ liệu sách là dữ liệu thật lấy từ bộ goodbooks-10k: 10.000 đầu sách, 5.841 tác giả, ảnh bìa từ Goodreads và Open Library.
 
+## Bản chạy online
+
+| | Địa chỉ |
+|---|---|
+| Web | https://sach-viet.onrender.com |
+| Swagger | https://sach-viet.onrender.com/swagger |
+| GraphQL (GraphiQL) | https://sach-viet.onrender.com/graphql |
+| API trực tiếp | https://sach-viet-api.onrender.com/api/health |
+
+Đăng nhập bằng [tài khoản dùng thử](#tài-khoản-dùng-thử). Máy chủ dùng gói miễn phí của Render nên tự ngủ khi lâu không có ai truy cập: lần mở đầu tiên có thể mất 30–50 giây để dữ liệu hiện ra, các lần sau nhanh bình thường. Bản online chạy REST, Swagger, GraphQL và WebSocket; gRPC chỉ dùng được khi chạy trên máy (Render không mở cổng gRPC ra ngoài).
+
 ## Chức năng
 
 **Khách vãng lai**
@@ -91,6 +102,8 @@ frontend/
   e2e/             kịch bản Playwright
 docs/              sơ đồ ERD, use case, đặc tả dữ liệu
 Makefile           các lệnh chạy nhanh
+render.yaml        cấu hình triển khai lên Render (Blueprint)
+backend/Dockerfile đóng gói backend thành image Docker
 ```
 
 ## Cài đặt và chạy
@@ -217,6 +230,26 @@ go run ./cmd/grpc-client -email admin@sachviet.vn -password Admin@123 -watch 30s
 
 Lệnh thứ hai vừa tra cứu sách vừa lắng nghe sự kiện đơn hàng trong 30 giây; đặt một đơn trên web để thấy sự kiện hiện ra.
 
+## Triển khai lên Render
+
+Repo có sẵn `render.yaml` khai báo 2 dịch vụ trên Render (vùng Singapore, gói miễn phí):
+
+| Dịch vụ | Loại | Nội dung |
+|---|---|---|
+| `sach-viet-api` | Web service (Docker) | Build `backend/Dockerfile`, chạy cổng 10000, kiểm tra sống tại `/api/health` |
+| `sach-viet` | Static site | Build `frontend` bằng `npm run build`, chuyển tiếp `/api`, `/graphql`, `/swagger` sang `sach-viet-api` |
+
+Các bước:
+
+1. Đưa code lên GitHub (repo public hoặc đã kết nối với Render).
+2. Trên Render chọn **New → Blueprint**, dán địa chỉ repo, đặt tên rồi bấm tiếp.
+3. Điền giá trị cho `DATABASE_URL` (chuỗi kết nối Neon) **trước khi** bấm **Deploy Blueprint**. Bỏ trống thì backend dừng ngay với lỗi `thiếu biến môi trường DATABASE_URL`; khi đó vào **Environment** của `sach-viet-api` thêm biến này rồi chọn **Save, rebuild, and deploy**.
+4. `JWT_SECRET` được Render tự sinh ngẫu nhiên, `CORS_ORIGINS` và `HTTP_ADDR` đã khai báo sẵn.
+
+Sau lần đầu, mỗi lần push lên nhánh `main` Render tự build và triển khai lại.
+
+Nếu Render đặt tên miền khác (ví dụ thêm hậu tố vì trùng tên), sửa các địa chỉ `sach-viet-api.onrender.com` và `sach-viet.onrender.com` trong `render.yaml` cho khớp. Biến `VITE_WS_URL` của web tĩnh là địa chỉ WebSocket của backend (`wss://.../ws`) vì Render không chuyển tiếp WebSocket qua web tĩnh; khi chạy trên máy không cần đặt biến này.
+
 ## Kiểm thử
 
 ```bash
@@ -241,4 +274,5 @@ npx playwright test
 | `connect: connection refused` hoặc lỗi TLS khi seed | Kiểm tra `DATABASE_URL`, nhớ giữ `?sslmode=require` |
 | Đăng nhập báo lỗi 403 | Thêm địa chỉ web đang mở vào `CORS_ORIGINS` rồi khởi động lại backend |
 | Cổng 8080, 9090 hoặc 5173 đã bị dùng | Đổi `HTTP_ADDR`/`GRPC_ADDR` trong `.env`, hoặc chạy `npm run dev -- --port 5174` |
+| Web online không có dữ liệu ở lần mở đầu | Backend trên Render đang thức dậy, chờ 30–50 giây rồi tải lại trang |
 | Neon báo database đang ngủ | Gói miễn phí tự tạm dừng khi không dùng, lần gọi đầu chậm vài giây rồi chạy bình thường |
