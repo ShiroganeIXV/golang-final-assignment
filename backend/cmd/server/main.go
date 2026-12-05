@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"os/signal"
 	"syscall"
@@ -14,6 +15,7 @@ import (
 	"sachviet/internal/config"
 	"sachviet/internal/database"
 	"sachviet/internal/gql"
+	"sachviet/internal/grpcapi"
 	"sachviet/internal/httpapi"
 	"sachviet/internal/realtime"
 	"sachviet/internal/repository"
@@ -69,7 +71,19 @@ func main() {
 			log.Fatal(err)
 		}
 	}()
+	grpcServer := grpcapi.NewServer(services, hub)
+	lis, err := net.Listen("tcp", cfg.GRPCAddr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	go func() {
+		log.Printf("gRPC chạy tại localhost%s", cfg.GRPCAddr)
+		if err := grpcServer.Serve(lis); err != nil {
+			log.Fatal(err)
+		}
+	}()
 	<-ctx.Done()
+	grpcServer.GracefulStop()
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)

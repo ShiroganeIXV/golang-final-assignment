@@ -32,12 +32,13 @@ type Client struct {
 type Hub struct {
 	mu       sync.RWMutex
 	clients  map[*Client]struct{}
+	subs     map[chan service.Event]struct{}
 	upgrader websocket.Upgrader
 	auth     func(token string) (service.Identity, error)
 }
 
 func NewHub(allowedOrigins []string) *Hub {
-	h := &Hub{clients: map[*Client]struct{}{}}
+	h := &Hub{clients: map[*Client]struct{}{}, subs: map[chan service.Event]struct{}{}}
 	h.upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,
 		WriteBufferSize: 4096,
@@ -80,6 +81,12 @@ func (h *Hub) Publish(e service.Event) {
 	}
 	h.mu.RLock()
 	defer h.mu.RUnlock()
+	for ch := range h.subs {
+		select {
+		case ch <- e:
+		default:
+		}
+	}
 	for c := range h.clients {
 		if !ShouldDeliver(e, c.userID, c.admin) {
 			continue
@@ -89,6 +96,22 @@ func (h *Hub) Publish(e service.Event) {
 		default:
 			go h.unregister(c)
 		}
+	}
+}
+
+func (h *Hub) Subscribe(buffer int) (<-chan service.Event, func()) {
+	ch := make(chan service.Event, buffer)
+	h.mu.Lock()
+	h.subs[ch] = struct{}{}
+	h.mu.Unlock()
+	var once sync.Once
+	return ch, func() {
+		once.Do(func() {
+			h.mu.Lock()
+			delete(h.subs, ch)
+			close(ch)
+			h.mu.Unlock()
+		})
 	}
 }
 

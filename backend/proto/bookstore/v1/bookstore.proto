@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package bookstore.v1;
+
+option go_package = "sachviet/internal/grpcapi/bookstorev1;bookstorev1";
+
+service BookService {
+  rpc GetBook(GetBookRequest) returns (Book);
+  rpc SearchBooks(SearchBooksRequest) returns (SearchBooksResponse);
+  rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse);
+  rpc CheckStock(CheckStockRequest) returns (CheckStockResponse);
+}
+
+service OrderService {
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc WatchOrders(WatchOrdersRequest) returns (stream OrderEvent);
+}
+
+message Author {
+  int64 id = 1;
+  string name = 2;
+}
+
+message Category {
+  int64 id = 1;
+  string name = 2;
+  string slug = 3;
+  int32 book_count = 4;
+}
+
+message Book {
+  int64 id = 1;
+  string title = 2;
+  string original_title = 3;
+  string isbn13 = 4;
+  string cover_url = 5;
+  int64 price = 6;
+  int32 stock = 7;
+  int32 publication_year = 8;
+  double average_rating = 9;
+  int32 ratings_count = 10;
+  int32 sold_count = 11;
+  repeated Author authors = 12;
+  repeated Category categories = 13;
+}
+
+message GetBookRequest {
+  int64 id = 1;
+}
+
+message SearchBooksRequest {
+  string query = 1;
+  int64 category_id = 2;
+  int64 min_price = 3;
+  int64 max_price = 4;
+  string sort = 5;
+  int32 page = 6;
+  int32 page_size = 7;
+}
+
+message SearchBooksResponse {
+  repeated Book books = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 total_pages = 4;
+}
+
+message ListCategoriesRequest {}
+
+message ListCategoriesResponse {
+  repeated Category categories = 1;
+}
+
+message CheckStockRequest {
+  repeated int64 book_ids = 1;
+}
+
+message StockLevel {
+  int64 book_id = 1;
+  string title = 2;
+  int32 stock = 3;
+  bool available = 4;
+}
+
+message CheckStockResponse {
+  repeated StockLevel items = 1;
+}
+
+message OrderItem {
+  int64 book_id = 1;
+  string title = 2;
+  int64 unit_price = 3;
+  int32 quantity = 4;
+  int64 line_total = 5;
+}
+
+message Order {
+  int64 id = 1;
+  string code = 2;
+  string status = 3;
+  string payment_method = 4;
+  string payment_status = 5;
+  string shipping_name = 6;
+  string shipping_address = 7;
+  int64 subtotal = 8;
+  int64 shipping_fee = 9;
+  int64 total = 10;
+  repeated OrderItem items = 11;
+  string created_at = 12;
+}
+
+message GetOrderRequest {
+  int64 id = 1;
+}
+
+message WatchOrdersRequest {}
+
+message OrderEvent {
+  string type = 1;
+  int64 user_id = 2;
+  string payload_json = 3;
+  string created_at = 4;
+}
