@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Đặc tả dữ liệu - Sách Việt</title>
+<style>body{font-family:"Segoe UI",system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#1F2328;background:#FAF7F2}h1{font-size:28px}h2{margin-top:36px;font-size:20px}p.d{color:#5B6470;margin:4px 0 10px}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}th,td{border:1px solid #E7E1D8;padding:7px 10px;text-align:left;vertical-align:top}th{background:#F2ECE2}code{font-family:Consolas,monospace}td.n{text-align:right}img{max-width:100%;border:1px solid #E7E1D8;background:#fff}</style></head><body>
+<h1>Đặc tả cơ sở dữ liệu Sách Việt</h1>
+<p class="d">Cơ sở dữ liệu Neon Postgres. Nội dung sinh từ COMMENT ON trong backend/migrations/001_init.sql.</p>
+<h2>Số bản ghi</h2><table><tr><th>Bảng</th><th>Mô tả</th><th>Số bản ghi</th></tr>
+<tr><td><code>users</code></td><td>Tài khoản người dùng: khách hàng và quản trị viên</td><td class="n">1.502</td></tr>
+<tr><td><code>authors</code></td><td>Tác giả, dịch giả, họa sĩ minh họa</td><td class="n">5.841</td></tr>
+<tr><td><code>categories</code></td><td>Thể loại sách</td><td class="n">22</td></tr>
+<tr><td><code>books</code></td><td>Đầu sách đang bán</td><td class="n">10.000</td></tr>
+<tr><td><code>book_authors</code></td><td>Bảng nối nhiều-nhiều giữa sách và tác giả</td><td class="n">13.209</td></tr>
+<tr><td><code>book_categories</code></td><td>Bảng nối nhiều-nhiều giữa sách và thể loại</td><td class="n">23.334</td></tr>
+<tr><td><code>reviews</code></td><td>Đánh giá của khách hàng cho sách, mỗi khách một đánh giá trên một sách</td><td class="n">30.000</td></tr>
+<tr><td><code>cart_items</code></td><td>Giỏ hàng lưu trên máy chủ của từng khách hàng</td><td class="n">754</td></tr>
+<tr><td><code>orders</code></td><td>Đơn hàng</td><td class="n">12.000</td></tr>
+<tr><td><code>order_items</code></td><td>Chi tiết từng dòng sách trong đơn hàng</td><td class="n">21.125</td></tr>
+</table><h2>Sơ đồ ERD</h2><img src="diagrams/erd.png" alt="Sơ đồ ERD"><h2>Sơ đồ use case</h2><img src="diagrams/usecase.png" alt="Sơ đồ use case">
+<h2>users</h2><p class="d">Tài khoản người dùng: khách hàng và quản trị viên</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>full_name</code></td><td><code>VARCHAR(120)</code></td><td>NOT NULL</td><td>Họ và tên đầy đủ, tối đa 120 ký tự</td></tr>
+<tr><td><code>email</code></td><td><code>VARCHAR(160)</code></td><td>UNIQUE, NOT NULL</td><td>Email đăng nhập, duy nhất, lưu chữ thường</td></tr>
+<tr><td><code>password_hash</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td>Mật khẩu đã băm bằng bcrypt (cost 10), không lưu mật khẩu gốc</td></tr>
+<tr><td><code>phone</code></td><td><code>VARCHAR(20)</code></td><td></td><td>Số điện thoại liên hệ, định dạng Việt Nam 10 số</td></tr>
+<tr><td><code>address</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Địa chỉ giao hàng mặc định</td></tr>
+<tr><td><code>role</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL, DEFAULT &#x27;customer&#x27;, CHECK role IN (&#x27;customer&#x27;, &#x27;admin&#x27;)</td><td>Vai trò: customer (khách hàng) hoặc admin (quản trị viên)</td></tr>
+<tr><td><code>avatar_url</code></td><td><code>VARCHAR(500)</code></td><td></td><td>Đường dẫn ảnh đại diện</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm tạo tài khoản</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm cập nhật gần nhất</td></tr>
+</table>
+<h2>authors</h2><p class="d">Tác giả, dịch giả, họa sĩ minh họa</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>name</code></td><td><code>VARCHAR(200)</code></td><td>UNIQUE, NOT NULL</td><td>Tên tác giả theo bản gốc, duy nhất</td></tr>
+<tr><td><code>slug</code></td><td><code>VARCHAR(220)</code></td><td>UNIQUE, NOT NULL</td><td>Chuỗi không dấu dùng trong URL, duy nhất</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm thêm tác giả</td></tr>
+</table>
+<h2>categories</h2><p class="d">Thể loại sách</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>name</code></td><td><code>VARCHAR(100)</code></td><td>UNIQUE, NOT NULL</td><td>Tên thể loại tiếng Việt, duy nhất</td></tr>
+<tr><td><code>slug</code></td><td><code>VARCHAR(120)</code></td><td>UNIQUE, NOT NULL</td><td>Chuỗi không dấu dùng trong URL, duy nhất</td></tr>
+<tr><td><code>description</code></td><td><code>VARCHAR(500)</code></td><td>NOT NULL, DEFAULT &#x27;&#x27;</td><td>Mô tả ngắn về thể loại</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm tạo thể loại</td></tr>
+</table>
+<h2>books</h2><p class="d">Đầu sách đang bán</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(300)</code></td><td>NOT NULL</td><td>Tên sách hiển thị (có thể kèm tên bộ sách)</td></tr>
+<tr><td><code>original_title</code></td><td><code>VARCHAR(300)</code></td><td>NOT NULL, DEFAULT &#x27;&#x27;</td><td>Tên gốc của tác phẩm</td></tr>
+<tr><td><code>slug</code></td><td><code>VARCHAR(340)</code></td><td>UNIQUE, NOT NULL</td><td>Chuỗi không dấu dùng trong URL, duy nhất</td></tr>
+<tr><td><code>description</code></td><td><code>TEXT</code></td><td>NOT NULL, DEFAULT &#x27;&#x27;</td><td>Giới thiệu nội dung sách</td></tr>
+<tr><td><code>cover_url</code></td><td><code>VARCHAR(500)</code></td><td>NOT NULL</td><td>Đường dẫn ảnh bìa (Goodreads hoặc Open Library)</td></tr>
+<tr><td><code>price</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK price &gt;= 0</td><td>Giá bán, đơn vị đồng (VND)</td></tr>
+<tr><td><code>stock</code></td><td><code>INTEGER</code></td><td>NOT NULL, DEFAULT 0, CHECK stock &gt;= 0</td><td>Số lượng tồn kho, không âm</td></tr>
+<tr><td><code>publication_year</code></td><td><code>SMALLINT</code></td><td></td><td>Năm xuất bản lần đầu, âm với tác phẩm trước Công nguyên</td></tr>
+<tr><td><code>language</code></td><td><code>VARCHAR(10)</code></td><td>NOT NULL, DEFAULT &#x27;en&#x27;</td><td>Mã ngôn ngữ ấn bản (ISO 639)</td></tr>
+<tr><td><code>average_rating</code></td><td><code>NUMERIC(3, 2)</code></td><td>NOT NULL, DEFAULT 0, CHECK average_rating BETWEEN 0 AND 5</td><td>Điểm đánh giá trung bình từ 0 đến 5</td></tr>
+<tr><td><code>ratings_count</code></td><td><code>INTEGER</code></td><td>NOT NULL, DEFAULT 0</td><td>Tổng số lượt đánh giá</td></tr>
+<tr><td><code>sold_count</code></td><td><code>INTEGER</code></td><td>NOT NULL, DEFAULT 0</td><td>Tổng số bản đã bán qua các đơn không bị hủy</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm thêm sách</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm cập nhật gần nhất</td></tr>
+</table>
+<h2>book_authors</h2><p class="d">Bảng nối nhiều-nhiều giữa sách và tác giả</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>book_id</code></td><td><code>BIGINT</code></td><td>FK → books.id, NOT NULL</td><td>Khóa ngoại tới books.id</td></tr>
+<tr><td><code>author_id</code></td><td><code>BIGINT</code></td><td>FK → authors.id, NOT NULL</td><td>Khóa ngoại tới authors.id</td></tr>
+<tr><td><code>position</code></td><td><code>SMALLINT</code></td><td>NOT NULL, DEFAULT 1</td><td>Thứ tự tác giả trên bìa sách, bắt đầu từ 1</td></tr>
+</table>
+<h2>book_categories</h2><p class="d">Bảng nối nhiều-nhiều giữa sách và thể loại</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>book_id</code></td><td><code>BIGINT</code></td><td>FK → books.id, NOT NULL</td><td>Khóa ngoại tới books.id</td></tr>
+<tr><td><code>category_id</code></td><td><code>BIGINT</code></td><td>FK → categories.id, NOT NULL</td><td>Khóa ngoại tới categories.id</td></tr>
+</table>
+<h2>reviews</h2><p class="d">Đánh giá của khách hàng cho sách, mỗi khách một đánh giá trên một sách</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>book_id</code></td><td><code>BIGINT</code></td><td>FK → books.id, NOT NULL</td><td>Khóa ngoại tới books.id</td></tr>
+<tr><td><code>user_id</code></td><td><code>BIGINT</code></td><td>FK → users.id, NOT NULL</td><td>Khóa ngoại tới users.id</td></tr>
+<tr><td><code>rating</code></td><td><code>SMALLINT</code></td><td>NOT NULL, CHECK rating BETWEEN 1 AND 5</td><td>Số sao từ 1 đến 5</td></tr>
+<tr><td><code>comment</code></td><td><code>TEXT</code></td><td>NOT NULL, DEFAULT &#x27;&#x27;</td><td>Nội dung nhận xét</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm đánh giá</td></tr>
+</table>
+<h2>cart_items</h2><p class="d">Giỏ hàng lưu trên máy chủ của từng khách hàng</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>user_id</code></td><td><code>BIGINT</code></td><td>FK → users.id, NOT NULL</td><td>Khóa ngoại tới users.id</td></tr>
+<tr><td><code>book_id</code></td><td><code>BIGINT</code></td><td>FK → books.id, NOT NULL</td><td>Khóa ngoại tới books.id</td></tr>
+<tr><td><code>quantity</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK quantity BETWEEN 1 AND 99</td><td>Số lượng từ 1 đến 99</td></tr>
+<tr><td><code>added_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm thêm vào giỏ</td></tr>
+</table>
+<h2>orders</h2><p class="d">Đơn hàng</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>code</code></td><td><code>VARCHAR(20)</code></td><td>UNIQUE, NOT NULL</td><td>Mã đơn hiển thị cho khách, dạng SV + ngày + số thứ tự, duy nhất</td></tr>
+<tr><td><code>user_id</code></td><td><code>BIGINT</code></td><td>FK → users.id, NOT NULL</td><td>Khóa ngoại tới users.id, khách đặt hàng</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL, DEFAULT &#x27;pending&#x27;</td><td>Trạng thái: pending, confirmed, shipping, delivered, cancelled</td></tr>
+<tr><td><code>payment_method</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL, CHECK payment_method IN (&#x27;cod&#x27;, &#x27;bank_transfer&#x27;, &#x27;vnpay&#x27;)</td><td>Hình thức thanh toán: cod, bank_transfer, vnpay</td></tr>
+<tr><td><code>payment_status</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL, DEFAULT &#x27;unpaid&#x27;, CHECK payment_status IN (&#x27;unpaid&#x27;, &#x27;paid&#x27;, &#x27;refunded&#x27;)</td><td>Trạng thái thanh toán: unpaid, paid, refunded</td></tr>
+<tr><td><code>shipping_name</code></td><td><code>VARCHAR(120)</code></td><td>NOT NULL</td><td>Tên người nhận</td></tr>
+<tr><td><code>shipping_phone</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td><td>Số điện thoại người nhận</td></tr>
+<tr><td><code>shipping_address</code></td><td><code>VARCHAR(255)</code></td><td>NOT NULL</td><td>Địa chỉ giao hàng</td></tr>
+<tr><td><code>subtotal</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK subtotal &gt;= 0</td><td>Tổng tiền hàng (VND)</td></tr>
+<tr><td><code>shipping_fee</code></td><td><code>INTEGER</code></td><td>NOT NULL, DEFAULT 0, CHECK shipping_fee &gt;= 0</td><td>Phí giao hàng (VND), miễn phí khi tiền hàng từ 300.000đ</td></tr>
+<tr><td><code>total</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK total &gt;= 0</td><td>Tổng thanh toán = subtotal + shipping_fee</td></tr>
+<tr><td><code>note</code></td><td><code>VARCHAR(500)</code></td><td>NOT NULL, DEFAULT &#x27;&#x27;</td><td>Ghi chú của khách</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm đặt hàng</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td>NOT NULL, DEFAULT now()</td><td>Thời điểm cập nhật trạng thái gần nhất</td></tr>
+</table>
+<h2>order_items</h2><p class="d">Chi tiết từng dòng sách trong đơn hàng</p><table><tr><th>Cột</th><th>Kiểu</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+<tr><td><code>id</code></td><td><code>BIGSERIAL</code></td><td>PK, NOT NULL</td><td>Khóa chính, tự tăng</td></tr>
+<tr><td><code>order_id</code></td><td><code>BIGINT</code></td><td>FK → orders.id, NOT NULL</td><td>Khóa ngoại tới orders.id</td></tr>
+<tr><td><code>book_id</code></td><td><code>BIGINT</code></td><td>FK → books.id, NOT NULL</td><td>Khóa ngoại tới books.id</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(300)</code></td><td>NOT NULL</td><td>Tên sách tại thời điểm đặt (lưu lại để không đổi theo sách)</td></tr>
+<tr><td><code>unit_price</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK unit_price &gt;= 0</td><td>Đơn giá tại thời điểm đặt (VND)</td></tr>
+<tr><td><code>quantity</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK quantity &gt; 0</td><td>Số lượng đặt, lớn hơn 0</td></tr>
+<tr><td><code>line_total</code></td><td><code>INTEGER</code></td><td>NOT NULL, CHECK line_total &gt;= 0</td><td>Thành tiền = unit_price x quantity</td></tr>
+</table>
+</body></html>

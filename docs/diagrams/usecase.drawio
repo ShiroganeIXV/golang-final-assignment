@@ -1,0 +1,47 @@
+<mxfile host="app.diagrams.net">
+<diagram name="Use Case Sach Viet" id="usecase">
+<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="n2" value="HỆ THỐNG NHÀ SÁCH SÁCH VIỆT" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=13;fillColor=none;" vertex="1" parent="1"><mxGeometry x="360" y="40" width="560" height="752" as="geometry"/></mxCell>
+<mxCell id="n3" value="Xem, tìm kiếm, lọc sách" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="96" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n4" value="Xem chi tiết sách" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="164" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n5" value="Đăng ký tài khoản" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="232" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n6" value="Đăng nhập" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="300" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n7" value="Đặt hàng" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="368" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n8" value="Quản lý giỏ hàng" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="436" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n9" value="Theo dõi đơn realtime" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="504" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n10" value="Hủy đơn chờ xác nhận" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="572" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n11" value="Đánh giá sách" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="640" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n12" value="Cập nhật hồ sơ" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="390" y="708" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n13" value="Quản lý sách" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="96" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n14" value="Quản lý đơn hàng" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="164" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n15" value="Đổi trạng thái đơn" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="232" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n16" value="Xem thống kê doanh thu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="300" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n17" value="Xem sách bán chạy" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="368" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n18" value="Thông báo đơn mới realtime" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="436" width="210" height="40" as="geometry"/></mxCell>
+<mxCell id="n19" value="Khách vãng lai" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1"><mxGeometry x="90" y="224.0" width="40" height="70" as="geometry"/></mxCell>
+<mxCell id="n20" value="Khách hàng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1"><mxGeometry x="90" y="550.0" width="40" height="70" as="geometry"/></mxCell>
+<mxCell id="n21" value="Quản trị viên" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1"><mxGeometry x="1300" y="250" width="40" height="70" as="geometry"/></mxCell>
+<mxCell id="n22" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n19" target="n3"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n23" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n19" target="n4"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n24" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n19" target="n5"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n25" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n19" target="n6"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n26" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n8"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n27" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n7"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n28" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n9"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n29" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n10"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n30" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n11"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n31" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n20" target="n12"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n32" value="" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1" source="n7" target="n6"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n33" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n21" target="n13"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n34" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n21" target="n14"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n35" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n21" target="n16"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n36" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n21" target="n17"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n37" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1" source="n21" target="n18"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="n38" value="" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1" source="n14" target="n15"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>
