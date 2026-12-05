@@ -1,0 +1,228 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  books(query: String, categoryId: ID, authorId: ID, minPrice: Int, maxPrice: Int, minRating: Float, inStock: Boolean, sort: BookSort, page: Int, pageSize: Int): BookPage!
+  book(id: ID!): Book
+  categories: [Category!]!
+  authors(query: String, page: Int, pageSize: Int): AuthorPage!
+  author(id: ID!): Author
+  me: User
+  cart: Cart!
+  myOrders(status: OrderStatus, page: Int, pageSize: Int): OrderPage!
+  order(id: ID!): Order
+  dashboard: Dashboard
+}
+
+type Mutation {
+  login(email: String!, password: String!): AuthPayload!
+  addToCart(bookId: ID!, quantity: Int): Cart!
+  removeFromCart(bookId: ID!): Cart!
+  placeOrder(input: PlaceOrderInput!): Order!
+  cancelOrder(id: ID!): Order!
+  writeReview(bookId: ID!, rating: Int!, comment: String!): Review!
+  updateOrderStatus(id: ID!, status: OrderStatus!): Order!
+}
+
+enum BookSort {
+  popular
+  newest
+  price_asc
+  price_desc
+  rating
+  bestseller
+  title
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  shipping
+  delivered
+  cancelled
+}
+
+enum PaymentMethod {
+  cod
+  bank_transfer
+  vnpay
+}
+
+type Book {
+  id: ID!
+  title: String!
+  originalTitle: String!
+  slug: String!
+  isbn13: String!
+  description: String!
+  coverUrl: String!
+  price: Int!
+  stock: Int!
+  publicationYear: Int
+  language: String!
+  averageRating: Float!
+  ratingsCount: Int!
+  soldCount: Int!
+  authors: [Author!]!
+  categories: [Category!]!
+  reviews(page: Int, pageSize: Int): ReviewPage!
+  related: [Book!]!
+}
+
+type Author {
+  id: ID!
+  name: String!
+  slug: String!
+  bookCount: Int!
+  books(page: Int, pageSize: Int, sort: BookSort): BookPage!
+}
+
+type Category {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String!
+  bookCount: Int!
+  books(page: Int, pageSize: Int, sort: BookSort): BookPage!
+}
+
+type PageInfo {
+  total: Int!
+  page: Int!
+  pageSize: Int!
+  totalPages: Int!
+}
+
+type BookPage {
+  items: [Book!]!
+  pageInfo: PageInfo!
+}
+
+type AuthorPage {
+  items: [Author!]!
+  pageInfo: PageInfo!
+}
+
+type Review {
+  id: ID!
+  rating: Int!
+  comment: String!
+  userName: String!
+  createdAt: String!
+}
+
+type ReviewSummary {
+  average: Float!
+  count: Int!
+  distribution: [Int!]!
+}
+
+type ReviewPage {
+  items: [Review!]!
+  pageInfo: PageInfo!
+  summary: ReviewSummary!
+}
+
+type User {
+  id: ID!
+  fullName: String!
+  email: String!
+  phone: String!
+  address: String!
+  role: String!
+}
+
+type AuthPayload {
+  token: String!
+  expiresAt: String!
+  user: User!
+}
+
+type CartItem {
+  book: Book!
+  quantity: Int!
+  lineTotal: Int!
+}
+
+type Cart {
+  items: [CartItem!]!
+  subtotal: Int!
+  shippingFee: Int!
+  total: Int!
+}
+
+type OrderItem {
+  bookId: ID!
+  title: String!
+  coverUrl: String!
+  unitPrice: Int!
+  quantity: Int!
+  lineTotal: Int!
+}
+
+type Order {
+  id: ID!
+  code: String!
+  status: OrderStatus!
+  statusLabel: String!
+  paymentMethod: PaymentMethod!
+  paymentStatus: String!
+  shippingName: String!
+  shippingPhone: String!
+  shippingAddress: String!
+  subtotal: Int!
+  shippingFee: Int!
+  total: Int!
+  note: String!
+  items: [OrderItem!]!
+  createdAt: String!
+}
+
+type OrderPage {
+  items: [Order!]!
+  pageInfo: PageInfo!
+}
+
+input OrderLineInput {
+  bookId: ID!
+  quantity: Int!
+}
+
+input PlaceOrderInput {
+  items: [OrderLineInput!]!
+  shippingName: String!
+  shippingPhone: String!
+  shippingAddress: String!
+  paymentMethod: PaymentMethod
+  note: String
+}
+
+type Overview {
+  revenue: Float!
+  orders: Int!
+  pendingOrders: Int!
+  customers: Int!
+  books: Int!
+  outOfStock: Int!
+}
+
+type MonthlyRevenue {
+  month: String!
+  revenue: Float!
+  orders: Int!
+}
+
+type TopBook {
+  bookId: ID!
+  title: String!
+  sold: Int!
+  revenue: Float!
+}
+
+type Dashboard {
+  overview: Overview!
+  monthly: [MonthlyRevenue!]!
+  topBooks: [TopBook!]!
+}

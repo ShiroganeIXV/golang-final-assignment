@@ -13,6 +13,7 @@ import (
 
 	"sachviet/internal/config"
 	"sachviet/internal/database"
+	"sachviet/internal/gql"
 	"sachviet/internal/httpapi"
 	"sachviet/internal/repository"
 	"sachviet/internal/service"
@@ -41,11 +42,21 @@ func main() {
 	store := repository.New(pool)
 	services := service.New(store, nil, cfg.JWTSecret, cfg.JWTTTL)
 
+	schema, err := gql.NewSchema(services)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	gin.SetMode(gin.ReleaseMode)
 	router, _ := httpapi.NewRouter(httpapi.Options{
 		Services:    services,
 		Ping:        store.Ping,
 		CORSOrigins: cfg.CORSOrigins,
+		Extra: []func(r *gin.Engine){
+			func(r *gin.Engine) {
+				r.Any("/graphql", gin.WrapH(gql.Handler(schema, services.Auth)))
+			},
+		},
 	})
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: router, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
