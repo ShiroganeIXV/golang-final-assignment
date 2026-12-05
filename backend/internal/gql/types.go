@@ -2,6 +2,7 @@ package gql
 
 import (
 	"context"
+	"sync"
 	"time"
 
 	graphql "github.com/graph-gophers/graphql-go"
@@ -113,6 +114,8 @@ type Author struct {
 	a      model.Author
 	loaded bool
 	r      *Resolver
+	mu     sync.Mutex
+	count  int
 }
 
 func (a *Author) ID() graphql.ID { return gid(a.a.ID) }
@@ -120,14 +123,19 @@ func (a *Author) Name() string   { return a.a.Name }
 func (a *Author) Slug() string   { return a.a.Slug }
 
 func (a *Author) BookCount(ctx context.Context) (int32, error) {
-	if !a.loaded {
+	if a.loaded {
+		return int32(a.a.BookCount), nil
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.count == 0 {
 		full, err := a.r.svc.Catalog.Author(ctx, a.a.ID)
 		if err != nil {
 			return 0, err
 		}
-		a.a, a.loaded = full, true
+		a.count = full.BookCount
 	}
-	return int32(a.a.BookCount), nil
+	return int32(a.count), nil
 }
 
 type ListArgs struct {
@@ -234,8 +242,10 @@ func (c *CartItem) Quantity() int32  { return int32(c.it.Quantity) }
 func (c *CartItem) LineTotal() int32 { return int32(c.it.Quantity * c.it.Price) }
 
 type Order struct {
-	o model.Order
-	r *Resolver
+	o     model.Order
+	r     *Resolver
+	mu    sync.Mutex
+	items []model.OrderItem
 }
 
 func (o *Order) ID() graphql.ID          { return gid(o.o.ID) }
@@ -254,15 +264,20 @@ func (o *Order) Note() string            { return o.o.Note }
 func (o *Order) CreatedAt() string       { return o.o.CreatedAt.Format(time.RFC3339) }
 
 func (o *Order) Items(ctx context.Context) ([]*OrderItem, error) {
-	if o.o.Items == nil {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.items == nil {
+		o.items = o.o.Items
+	}
+	if o.items == nil {
 		full, err := o.r.svc.Orders.Get(ctx, service.Identity{Role: model.RoleAdmin}, o.o.ID)
 		if err != nil {
 			return nil, err
 		}
-		o.o.Items = full.Items
+		o.items = full.Items
 	}
-	out := make([]*OrderItem, 0, len(o.o.Items))
-	for _, it := range o.o.Items {
+	out := make([]*OrderItem, 0, len(o.items))
+	for _, it := range o.items {
 		out = append(out, &OrderItem{it: it})
 	}
 	return out, nil

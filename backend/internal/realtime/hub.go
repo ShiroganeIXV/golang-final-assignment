@@ -99,6 +99,12 @@ func (h *Hub) Publish(e service.Event) {
 	}
 }
 
+func (h *Hub) Subscribers() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.subs)
+}
+
 func (h *Hub) Subscribe(buffer int) (<-chan service.Event, func()) {
 	ch := make(chan service.Event, buffer)
 	h.mu.Lock()
