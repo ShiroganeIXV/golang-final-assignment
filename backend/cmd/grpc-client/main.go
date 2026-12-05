@@ -12,8 +12,10 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 
 	pb "sachviet/internal/grpcapi/bookstorev1"
 )
@@ -124,10 +126,29 @@ func main() {
 	fmt.Printf("== WatchOrders: đang lắng nghe sự kiện đơn hàng của %s trong %s\n", *email, *watch)
 	for {
 		ev, err := stream.Recv()
+		if status.Code(err) == codes.DeadlineExceeded {
+			fmt.Printf("== Hết %s theo dõi, đóng luồng\n", *watch)
+			return
+		}
 		if err != nil {
 			fmt.Println("   kết thúc luồng:", err)
 			return
 		}
-		fmt.Printf("   [%s] %s %s\n", ev.CreatedAt, ev.Type, ev.PayloadJson)
+		fmt.Printf("   [%s] %s: %s\n", ev.CreatedAt, ev.Type, describeEvent(ev.Type, ev.PayloadJson))
+	}
+}
+
+func describeEvent(kind, payload string) string {
+	var data map[string]any
+	if err := json.Unmarshal([]byte(payload), &data); err != nil {
+		return payload
+	}
+	switch kind {
+	case "order.created":
+		return fmt.Sprintf("đơn %v mới, %v cuốn, tổng %.0fđ", data["code"], data["itemCount"], data["total"])
+	case "order.status_changed":
+		return fmt.Sprintf("đơn %v chuyển %v -> %v (%v)", data["code"], data["from"], data["to"], data["label"])
+	default:
+		return payload
 	}
 }
