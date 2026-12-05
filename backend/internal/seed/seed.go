@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -160,7 +161,26 @@ func normalizeLanguage(code string) string {
 	return code
 }
 
-func (g *generator) price(genres []string) int {
+func volumesIn(title string) int {
+	lower := strings.ToLower(title)
+	if m := volumeRange.FindStringSubmatch(lower); m != nil {
+		from, _ := strconv.Atoi(m[1])
+		to, _ := strconv.Atoi(m[2])
+		if to > from && to-from < 15 {
+			return to - from + 1
+		}
+	}
+	for _, kw := range []string{"box set", "boxed set", "boxset", "collection", "trilogy", "complete", "omnibus"} {
+		if strings.Contains(lower, kw) {
+			return 3
+		}
+	}
+	return 1
+}
+
+var volumeRange = regexp.MustCompile(`#(\d+)\s*-\s*(\d+)`)
+
+func (g *generator) price(title string, genres []string) int {
 	base := 89000 + g.rng.IntN(32)*9000
 	for _, s := range genres {
 		switch s {
@@ -171,6 +191,9 @@ func (g *generator) price(genres []string) int {
 		case "kinh-doanh", "khoa-hoc", "lich-su":
 			base += 40000
 		}
+	}
+	if n := volumesIn(title); n > 1 {
+		base = base * min(n, 7) * 85 / 100
 	}
 	return base / 1000 * 1000
 }
@@ -237,7 +260,7 @@ func (g *generator) seedBooks(ctx context.Context, pool *pgxpool.Pool) error {
 		if g.rng.IntN(100) < 3 {
 			stock = 0
 		}
-		price := g.price(genreSlugs)
+		price := g.price(r["title"], genreSlugs)
 		created := time.Date(2024, 6, 1, 8, 0, 0, 0, time.UTC).Add(time.Duration(g.rng.IntN(540*24)) * time.Hour)
 		slug := textutil.Slugify(r["title"])
 		if slug == "" {
@@ -427,7 +450,11 @@ func (g *generator) orderTime() time.Time {
 	frac := math.Sqrt(g.rng.Float64())
 	t := start.Add(time.Duration(frac * float64(span)))
 	hour := []int{8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22}[g.rng.IntN(13)]
-	return time.Date(t.Year(), t.Month(), t.Day(), hour, g.rng.IntN(60), g.rng.IntN(60), 0, time.UTC).Add(-7 * time.Hour)
+	result := time.Date(t.Year(), t.Month(), t.Day(), hour, g.rng.IntN(60), g.rng.IntN(60), 0, time.UTC).Add(-7 * time.Hour)
+	for result.After(g.opt.Now) {
+		result = result.Add(-24 * time.Hour)
+	}
+	return result
 }
 
 func (g *generator) seedOrders(ctx context.Context, pool *pgxpool.Pool) error {

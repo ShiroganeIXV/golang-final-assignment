@@ -26,7 +26,7 @@ func Load() (Config, error) {
 		JWTTTL:      72 * time.Hour,
 		HTTPAddr:    valueOr("HTTP_ADDR", ":8080"),
 		GRPCAddr:    valueOr("GRPC_ADDR", ":9090"),
-		CORSOrigins: splitList(valueOr("CORS_ORIGINS", "http://localhost:5173")),
+		CORSOrigins: splitList(valueOr("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")),
 	}
 	if cfg.DatabaseURL == "" {
 		return cfg, errors.New("thiếu biến môi trường DATABASE_URL")
