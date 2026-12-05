@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: sach-viet-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: HTTP_ADDR
+        value: ":10000"
+      - key: CORS_ORIGINS
+        value: https://sach-viet.onrender.com
+
+  - type: web
+    name: sach-viet
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_WS_URL
+        value: wss://sach-viet-api.onrender.com/ws
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://sach-viet-api.onrender.com/api/*
+      - type: rewrite
+        source: /graphql
+        destination: https://sach-viet-api.onrender.com/graphql
+      - type: rewrite
+        source: /swagger
+        destination: https://sach-viet-api.onrender.com/swagger
+      - type: rewrite
+        source: /swagger/*
+        destination: https://sach-viet-api.onrender.com/swagger/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

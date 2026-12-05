@@ -164,7 +164,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const connect = () => {
       const token = tokenStore.get()
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      socket = new WebSocket(`${proto}://${location.host}/ws${user && token ? `?token=${encodeURIComponent(token)}` : ''}`)
+      const base = import.meta.env.VITE_WS_URL || `${proto}://${location.host}/ws`
+      socket = new WebSocket(`${base}${user && token ? `?token=${encodeURIComponent(token)}` : ''}`)
       socket.onopen = () => {
         retry = 0
         setConnected(true)
